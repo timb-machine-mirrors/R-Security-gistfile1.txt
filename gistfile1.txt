@@ -1,0 +1,47 @@
+Product: Fail2Ban
+Version(s) affected: 0.11.2
+Vendor: Fail2Ban Project
+CVE ID: CVE‑2025‑45311
+
+Description
+
+Fail2Ban 0.11.2 contains a vulnerability that allows an attacker with the ability to influence logged input (e.g., authentication logs, service logs processed by Fail2Ban filters) to inject specially crafted patterns that lead to command execution within the Fail2Ban action processing pipeline.
+Because Fail2Ban actions typically run with root privileges, this can result in privilege escalation, allowing an attacker to execute commands with elevated permissions.
+The issue arises from insufficient sanitization of variables passed into action scripts under certain configurations, allowing malicious input to propagate into shell execution.
+
+Impact
+
+If successfully exploited, an attacker may achieve:
+
+Command execution under the Fail2Ban runtime user (commonly root).
+Privilege escalation from a low-privileged service to full system control.
+Modification of Fail2Ban rules, leading to bans being bypassed or manipulated.
+Full compromise of the underlying host, depending on environment.
+
+Affected Configuration Conditions
+
+This vulnerability can be exploited only when all of the following are true:
+
+The attacker can generate log entries processed by a Fail2Ban filter (e.g., SSH, web services).
+Fail2Ban is configured with an action that passes unsanitized variables into shell commands.
+The target system is running Fail2Ban 0.11.2 with default or custom actions that rely on shell templates.
+
+These steps show the behavior without providing harmful payloads.
+
+Set up Fail2Ban 0.11.2 with a jail (e.g., sshd) using an action that relies on variable expansion inside a shell command.
+Generate controlled log entries by causing repeated failed authentication attempts or interactions that produce log messages matched by the jail’s filter.
+Insert specially crafted characters into the input that ends up in the log entry (for example, via username fields or malformed request fields), structured in a way that breaks out of expected syntax.
+Allow Fail2Ban to process the log entry. When the filter matches, Fail2Ban passes components of the log line to the action script.
+When the action runs, observe that the injected pattern causes part of the shell command template to execute unintended commands.
+Confirm that the executed command runs with the privileges of the Fail2Ban service user (commonly root), demonstrating privilege escalation.
+
+Note: This demonstration must be done inside a controlled lab environment, using systems owned by the tester.
+
+References
+
+CVE Request: CVE‑2025‑45311
+Fail2Ban Project: https://www.fail2ban.org
+Discovered: 26.09.2025
+
+Reporter
+Raed Ahsan
